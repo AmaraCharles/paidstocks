@@ -61,48 +61,65 @@
 
   <!-- Login Script -->
   <script>
-    var btn=document.getElementById('botn');
-    function red () {
-      btn.style.opacity="1"
-      btn.innerHTML="Login"
+    function blurrLogin() {
+      $('#botn').css("opacity", "0.6").text("Loading...");
     }
-    function blurr (){
-      btn.style.opacity="0.5"
-      btn.innerHTML= "Loading . . ."
+    function redLogin() {
+      $('#botn').css("opacity", "1").text("Login");
     }
 
-    async function loginUser({ email, password }) {
+    async function submitLogin() {
+      const email = $('#email').val();
+      const password = $('#password').val();
+
+      if (!email || !password) return alert("Enter email and password");
+
+      blurrLogin();
+
       await $.ajax({
         type: "POST",
-        url: "https://paidstocks-render.onrender.com/auth/login",
+        url: "https://paidstox-render.onrender.com/auth/login",
         dataType: "json",
         data: { email, password },
-        timeout: 30000,
-        success: function ({ data }) {
-          console.log(data);
-          $('.live-section').html("Login successful").addClass('alert-success')
-          localStorage.setItem("user", JSON.stringify(data))
-          setTimeout(function () { 
-            if (email=="adminrole@gmail.com"){
-              $(location).prop('href', './dashboard/admin/admindashboard.html')
+        success: function (data) {
+          redLogin();
+          const user = Object.assign({}, data.data);
+          // never keep credentials/one-time codes in localStorage
+          delete user.password;
+          delete user.otp;
+          delete user.otpExpiration;
+
+          // clear any previous session first
+          localStorage.removeItem("userData");
+          localStorage.removeItem("user");
+          localStorage.removeItem("adminToken");
+
+          Swal.fire({ icon: 'success', text: 'Login successful!' });
+          setTimeout(() => {
+            // The server only returns a token for accounts with isAdmin: true
+            if (user.isAdmin && data.token) {
+              localStorage.setItem("adminToken", data.token);
+              localStorage.setItem("user", JSON.stringify(user));
+              $(location).prop('href', './dashboard/admin/test.html');
             } else {
-              $(location).prop('href','./dashboard/dashboard.html')
+              localStorage.setItem("userData", JSON.stringify(user));
+              $(location).prop('href', './dashboard/public/index.html');
             }
-          }, 4000)
+          }, 2000);
         },
-        error: function () {
-          red();
-          $('.live-section').html("Incorrect Username or Password").addClass('alert-danger')
+        error: function (xhr) {
+          redLogin();
+          const msg = xhr.status === 404 ? 'No account found with that email'
+                    : xhr.status === 502 ? 'Incorrect email or password'
+                    : 'Login failed';
+          Swal.fire({ icon: 'error', text: msg });
         }
       });
     }
 
     $('#loginForm').submit(function (e) {
       e.preventDefault(); // prevents page reload
-      const email = $('#email').val();
-      const password = $('#password').val();
-      blurr();
-      loginUser({ email, password });
+      submitLogin();
     });
   </script>
 </body>

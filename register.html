@@ -28,6 +28,17 @@
     .live-section { margin-top: 1rem; font-size: 0.9rem; }
     .alert-success { color: green; }
     .alert-danger { color: red; }
+    .card { display: none; }
+    .card.active { display: block; }
+    .check-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; text-align: left; }
+    .check-row input { width: auto; }
+    .radio-row, .option-card { background: #fff; color: #333; border: 1px solid #ccc; font-size: 0.9rem; font-weight: 400; padding: 0.75rem; }
+    .radio-row { text-align: left; margin-bottom: 0.5rem; }
+    .option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .radio-row:hover, .option-card:hover { background: #fff; border-color: #FD7E14; }
+    .radio-row.selected, .option-card.selected { background: #fff3e8; border-color: #FD7E14; color: #FD7E14; font-weight: 600; }
+    .otp-row { display: flex; gap: 0.5rem; margin: 1rem 0; }
+    .otp-row .otp { min-width: 0; padding: 0.75rem 0; text-align: center; }
     @media (max-width: 900px) { .container { flex-direction: column; } .image-side { height: 250px; } }
   </style>
 </head>
@@ -41,30 +52,8 @@
 
         <h2>Register</h2>
 
-        <!-- Live alert placeholder -->
-        <div class="live-section"></div>
-
-        <form id="signupForm">
-          <div class="input-group">
-            <label for="firstName">First Name</label>
-            <input type="text" id="firstName" required>
-          </div>
-          <div class="input-group">
-            <label for="lastName">Last Name</label>
-            <input type="text" id="lastName" required>
-          </div>
-          <div class="input-group">
-            <label for="email">Email</label>
-            <input type="email" id="email" required>
-          </div>
-          <div class="input-group">
-            <label for="password">Password</label>
-            <input type="password" id="password" required>
-          </div>
-           <div class="input-group">
-            <label for="password">Confirm Password</label>
-            <input type="password" id="confirmPassword" required>
-          </div>
+        <!-- Step 1: country -->
+        <form class="card active" id="page1" novalidate onsubmit="event.preventDefault(); continueCountry()">
           <div class="input-group">
   <label for="country">Country</label>
   <select id="country" required>
@@ -265,7 +254,149 @@
     <option value="Zimbabwe">Zimbabwe</option>
   </select>
 </div>
+          <label class="check-row" for="agree">
+            <input type="checkbox" id="agree">
+            <span>I agree to the <a href="./terms.html" target="_blank">Terms and Conditions</a></span>
+          </label>
+          <button type="submit">Continue</button>
+        </form>
 
+        <!-- Step 2: personal details -->
+        <form class="card" id="page2" novalidate onsubmit="event.preventDefault(); continueEmail()">
+          <div class="input-group">
+            <label for="firstName">First Name</label>
+            <input type="text" id="firstName" autocomplete="given-name">
+          </div>
+          <div class="input-group">
+            <label for="lastName">Last Name</label>
+            <input type="text" id="lastName" autocomplete="family-name">
+          </div>
+          <div class="input-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" autocomplete="email">
+          </div>
+          <div class="input-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" autocomplete="tel">
+          </div>
+          <button type="submit">Continue</button>
+        </form>
+
+        <!-- Step 3: currency -->
+        <form class="card" id="pageCurrency" novalidate onsubmit="event.preventDefault(); continueCurrency()">
+          <div class="input-group">
+            <label for="currency">Account Currency</label>
+            <select id="currency">
+              <option value="">Select Currency</option>
+              <option value="USD">USD - US Dollar</option>
+              <option value="EUR">EUR - Euro</option>
+              <option value="GBP">GBP - British Pound</option>
+              <option value="CAD">CAD - Canadian Dollar</option>
+              <option value="AUD">AUD - Australian Dollar</option>
+              <option value="NZD">NZD - New Zealand Dollar</option>
+              <option value="CHF">CHF - Swiss Franc</option>
+              <option value="JPY">JPY - Japanese Yen</option>
+              <option value="CNY">CNY - Chinese Yuan</option>
+              <option value="INR">INR - Indian Rupee</option>
+              <option value="AED">AED - UAE Dirham</option>
+              <option value="SGD">SGD - Singapore Dollar</option>
+              <option value="ZAR">ZAR - South African Rand</option>
+              <option value="NGN">NGN - Nigerian Naira</option>
+              <option value="BRL">BRL - Brazilian Real</option>
+            </select>
+          </div>
+          <button type="submit">Continue</button>
+        </form>
+
+        <!-- Step 4: trading experience -->
+        <form class="card" id="pageTradingExperience" novalidate onsubmit="event.preventDefault(); continueTradingExperience()">
+          <div class="input-group" id="yearsOptions">
+            <label>Years of trading experience</label>
+            <button type="button" class="radio-row" data-value="None">None</button>
+            <button type="button" class="radio-row" data-value="Less than 1 year">Less than 1 year</button>
+            <button type="button" class="radio-row" data-value="1-3 years">1-3 years</button>
+            <button type="button" class="radio-row" data-value="3-5 years">3-5 years</button>
+            <button type="button" class="radio-row" data-value="More than 5 years">More than 5 years</button>
+          </div>
+          <div class="input-group" id="knowledgeOptions">
+            <label>Knowledge level</label>
+            <button type="button" class="radio-row" data-value="Beginner">Beginner</button>
+            <button type="button" class="radio-row" data-value="Intermediate">Intermediate</button>
+            <button type="button" class="radio-row" data-value="Advanced">Advanced</button>
+          </div>
+          <div class="input-group" id="freqOptions">
+            <label>Trading frequency</label>
+            <button type="button" class="radio-row" data-value="Daily">Daily</button>
+            <button type="button" class="radio-row" data-value="Weekly">Weekly</button>
+            <button type="button" class="radio-row" data-value="Monthly">Monthly</button>
+            <button type="button" class="radio-row" data-value="Rarely">Rarely</button>
+          </div>
+          <button type="submit">Continue</button>
+        </form>
+
+        <!-- Step 5: markets -->
+        <form class="card" id="pageMarkets" novalidate onsubmit="event.preventDefault(); continueMarkets()">
+          <div class="input-group">
+            <label>Which markets do you trade? (select all that apply)</label>
+            <div class="option-grid" id="marketsGrid">
+              <button type="button" class="option-card" data-value="Forex">Forex</button>
+              <button type="button" class="option-card" data-value="Crypto">Crypto</button>
+              <button type="button" class="option-card" data-value="Stocks">Stocks</button>
+              <button type="button" class="option-card" data-value="Indices">Indices</button>
+              <button type="button" class="option-card" data-value="Commodities">Commodities</button>
+              <button type="button" class="option-card" data-value="ETFs">ETFs</button>
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="platformsUsed">Trading platforms you've used</label>
+            <input type="text" id="platformsUsed" placeholder="e.g. MetaTrader 4, or None">
+          </div>
+          <button type="submit">Continue</button>
+        </form>
+
+        <!-- Step 6: financial profile -->
+        <form class="card" id="pageFinancialProfile" novalidate onsubmit="event.preventDefault(); continueFinancialProfile()">
+          <div class="input-group">
+            <label for="annualIncome">Annual Income</label>
+            <select id="annualIncome">
+              <option value="">Select Income Range</option>
+              <option value="Less than $25,000">Less than $25,000</option>
+              <option value="$25,000 - $50,000">$25,000 - $50,000</option>
+              <option value="$50,000 - $100,000">$50,000 - $100,000</option>
+              <option value="$100,000 - $250,000">$100,000 - $250,000</option>
+              <option value="More than $250,000">More than $250,000</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="primaryIncomeSource">Primary Income Source</label>
+            <select id="primaryIncomeSource">
+              <option value="">Select Income Source</option>
+              <option value="Employment">Employment</option>
+              <option value="Self-employment">Self-employment</option>
+              <option value="Business">Business</option>
+              <option value="Investments">Investments</option>
+              <option value="Savings">Savings</option>
+              <option value="Pension">Pension</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="taxResidency">Country of Tax Residency</label>
+            <input type="text" id="taxResidency">
+          </div>
+          <button type="submit">Continue</button>
+        </form>
+
+        <!-- Step 7: password -->
+        <form class="card" id="page3" novalidate onsubmit="event.preventDefault(); submitRegister()">
+          <div class="input-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" autocomplete="new-password">
+          </div>
+          <div class="input-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword" autocomplete="new-password">
+          </div>
           <div class="input-group">
             <label for="referralCode">Referral Code (Optional)</label>
             <input type="text" id="referralCode">
@@ -273,133 +404,293 @@
           <button type="submit" id="registerBtn">Register</button>
         </form>
 
+        <!-- Step 8: email verification -->
+        <form class="card" id="page4" novalidate onsubmit="event.preventDefault(); verifyOTP()">
+          <label>Enter the verification code sent to <strong id="displayEmail"></strong></label>
+          <div class="otp-row">
+            <input type="text" class="otp" inputmode="numeric" maxlength="1" aria-label="Digit 1">
+            <input type="text" class="otp" inputmode="numeric" maxlength="1" aria-label="Digit 2">
+            <input type="text" class="otp" inputmode="numeric" maxlength="1" aria-label="Digit 3">
+            <input type="text" class="otp" inputmode="numeric" maxlength="1" aria-label="Digit 4">
+            <input type="text" class="otp" inputmode="numeric" maxlength="1" aria-label="Digit 5">
+            <input type="text" class="otp" inputmode="numeric" maxlength="1" aria-label="Digit 6">
+          </div>
+          <button type="submit">Verify</button>
+          <p>
+            <span id="resendTimer">Resend code in <span id="resendCountdown">30</span>s</span>
+            <a href="#" id="resendLink" style="display:none" onclick="event.preventDefault(); resendOTP()">Resend code</a>
+          </p>
+        </form>
+
         <p>Already have an account? <a href="login.html">Login</a></p>
       </div>
     </div>
   </div>
 
-  <!-- Your script here -->
+  <!-- Register Script -->
   <script>
+    // OTP auto-advance
+    document.querySelectorAll('.otp').forEach(function (input, index, inputs) {
+      input.addEventListener('input', function () {
+        this.value = this.value.replace(/[^0-9]/g, '');
+        if (this.value.length === 1 && index < inputs.length - 1) {
+          inputs[index + 1].focus();
+        }
+      });
 
- 
-	async function fetchUser() {
-		  const response = await $.ajax({
-			type: "GET",
-			url: ' https://paidstocks-render.onrender.com/users',
-			dataType: "json",
-			timeout: 30000,
-		  });
-	
-		  console.log(response.data);
-		  return response.data
-		}
-	
-	   
-		
-		$(document).ready(async function () {
-			setTimeout(fetchUser,1000);
-		  const users = await fetchUser();
-		   console.log(users)
-		})
-		</script>    
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Backspace' && this.value === '' && index > 0) {
+          inputs[index - 1].focus();
+        }
+      });
 
-  <script>
-	var btn=document.getElementById('registerBtn');
-   function red () {
-		   btn.style.opacity="1"
-		   btn.innerHTML="Register"
-   
-						  }
-						  function topFunction() {
-document.body.scrollTop = 0; // For Safari
-document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
-}
-   
-   function blurr (){
-	   
-	   btn.style.opacity="0.5"
-	   btn.innerHTML= "Loading . . ."
-	  
-   }
-   
-		   async function registerUser(values) {
-			   await $.ajax({
-				   type: "POST",
-				   url: " https://paidstocks-render.onrender.com/auth/register",
-				   dataType: "json",
-				   data: { ...values },
-				   timeout: 30000,
-				   success: function (data) {
-                        console.log(data);
-                        if (data.otp && data.otpExpiration) {
-                // Store OTP and expiration time for later use
-                const otp = data.otp; // The OTP
-                const otpExpiration = data.otpExpiration; // OTP expiration time
+      input.addEventListener('paste', function (e) {
+        e.preventDefault();
+        const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+        [...pasted].forEach(function (digit, i) {
+          if (inputs[index + i]) inputs[index + i].value = digit;
+        });
+        const nextEmpty = index + pasted.length;
+        if (inputs[nextEmpty]) inputs[nextEmpty].focus();
+      });
+    });
 
-                localStorage.setItem("otp",otp)
-                localStorage.setItem("otpExpiration",otpExpiration)
-                // You can now use otp and otpExpiration in your frontend as needed.
-                console.log("OTP:", otp); // For debugging, or store it for OTP verification
-                console.log("OTP Expiration:", new Date(otpExpiration)); // Show expiration time in readable format
+    // Page switch: accepts numeric ids (2) and named ids ("Currency")
+    function nextPage(page) {
+      document.querySelectorAll(".card").forEach(c => c.classList.remove("active"));
+      document.getElementById("page" + page).classList.add("active");
+      window.scrollTo(0, 0);
+    }
 
-                // Example of using the OTP to autofill an input or validate
-                // document.getElementById('otp-input').value = otp;
-            }
+    // Clear answers left over from an earlier visit, since nothing is shown as selected on load
+    ["survey_yearsOfExperience", "survey_knowledgeLevel", "survey_tradingFrequency"]
+      .forEach(key => localStorage.removeItem(key));
 
-                    //    $('.live-section').html("Account was successfully created").addClass('alert-success')
-                    Swal.fire({
-                                        icon: 'success',
-                                        text: 'Registeration successful!',
-                                        confirmButtonText: 'OK',
-                                        confirmButtonColor: '#3a64d1',
-                                        allowOutsideClick: true,
-                                        allowEscapeKey: true,
-                                    });
-                       setTimeout(function () {
-                           $(location).prop('href', './otp.html')
-                       }, 1000)
-   
-                   },
-				   error: function (xhr, status, error) {
-					   red();
-					   console.log(error);
-					   $('.live-section').html("Email already taken.").addClass('alert-danger')
-				   }
-			   });
-   
-		   }
-   
-   
-		   $('#signupForm').submit(function (e) {
-			   e.preventDefault(); // prevents page reload
-			   
-			   
-			   const firstName = $('#firstName').val();
-			   const lastName = $('#lastName').val();
-			   const email = $('#email').val();
-			   const password = $('#password').val();
-          const confirm = $('#confirmPassword').val();
-			   const country = $('#country').val();
-			   const referralCode = $('#referralCode').val();
-   
-			   localStorage.setItem("password",password)
-			   localStorage.setItem("email",email)
-			 
-			   localStorage.setItem("firstName",firstName)
-			   if(confirm !=password){
-alert("Passwords dont match")
+    // Auto country detect
+    $(document).ready(function () {
+      $.get("https://ipapi.co/json/", function (data) {
+        // names that differ from the ones in the dropdown
+        const aliases = { "United States": "United States of America", "Czechia": "Czechia (Czech Republic)", "Myanmar": "Myanmar (Burma)" };
+        const name = aliases[data.country_name] || data.country_name;
+        const known = $('#country option').toArray().some(o => o.value === name);
+        // don't override a country the user has already picked
+        if (name && known && !$('#country').val()) {
+          $('#country').val(name);
+          localStorage.setItem("country", name);
+        }
+      });
+    });
 
-         }
-         else{
-          blurr();
-			   console.log(email,password,firstName,lastName,country,referralCode);
-			   registerUser({ email, password, firstName, lastName, country,referralCode });
-         }
-		   });
+    function continueCountry() {
+      if (!$('#country').val()) return alert("Please select your country");
+      if (!$('#agree').is(':checked')) return alert("Please accept terms");
+      localStorage.setItem("country", $('#country').val());
+      nextPage(2);
+    }
 
-		 topFunction();
+    function continueEmail() {
+      const email = $('#email').val().trim();
+      const firstName = $('#firstName').val().trim();
+      const lastName = $('#lastName').val().trim();
+      const phone = $('#phone').val().trim();
 
-   
-	   </script>
+      if (!email || !firstName || !lastName || !phone)
+        return alert("Fill all fields");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+        return alert("Please enter a valid email address");
+
+      localStorage.setItem("email", email);
+      localStorage.setItem("firstName", firstName);
+      localStorage.setItem("lastName", lastName);
+      localStorage.setItem("phone", phone);
+
+      $('#displayEmail').text(email);
+      nextPage("Currency");
+    }
+
+    // Single-select rows
+    function wireRadioGroup(containerId, storageKey) {
+      document.querySelectorAll(`#${containerId} .radio-row`).forEach(row => {
+        row.addEventListener('click', function () {
+          document.querySelectorAll(`#${containerId} .radio-row`).forEach(r => r.classList.remove('selected'));
+          this.classList.add('selected');
+          localStorage.setItem(storageKey, this.dataset.value);
+        });
+      });
+    }
+    wireRadioGroup('yearsOptions', 'survey_yearsOfExperience');
+    wireRadioGroup('knowledgeOptions', 'survey_knowledgeLevel');
+    wireRadioGroup('freqOptions', 'survey_tradingFrequency');
+
+    // Multi-select market cards
+    document.querySelectorAll('#marketsGrid .option-card').forEach(card => {
+      card.addEventListener('click', function () {
+        this.classList.toggle('selected');
+      });
+    });
+
+    function continueCurrency() {
+      const currency = $('#currency').val();
+      if (!currency) return alert("Please select a currency");
+      localStorage.setItem("currency", currency);
+      nextPage("TradingExperience");
+    }
+
+    function continueTradingExperience() {
+      if (!localStorage.getItem("survey_yearsOfExperience")) return alert("Please select your years of experience");
+      if (!localStorage.getItem("survey_knowledgeLevel")) return alert("Please select your knowledge level");
+      if (!localStorage.getItem("survey_tradingFrequency")) return alert("Please select your trading frequency");
+      nextPage("Markets");
+    }
+
+    function continueMarkets() {
+      const selected = [...document.querySelectorAll('#marketsGrid .option-card.selected')].map(c => c.dataset.value);
+      const platforms = $('#platformsUsed').val().trim();
+      if (selected.length === 0) return alert("Please select at least one market");
+      if (!platforms) return alert("Please enter the trading platforms you've used (or \"None\")");
+      localStorage.setItem("survey_preferredMarkets", selected.join(", "));
+      localStorage.setItem("survey_instrumentsTraded", selected.join(", "));
+      localStorage.setItem("survey_tradingPlatforms", platforms);
+      // pre-fill tax residency with the country of residence; the user can change it
+      if (!$('#taxResidency').val().trim()) $('#taxResidency').val(localStorage.getItem("country") || "");
+      nextPage("FinancialProfile");
+    }
+
+    function continueFinancialProfile() {
+      const income = $('#annualIncome').val();
+      const source = $('#primaryIncomeSource').val();
+      const tax = $('#taxResidency').val().trim();
+
+      if (!income) return alert("Please select an income range");
+      if (!source) return alert("Please select a primary income source");
+      if (!tax) return alert("Please enter your country of tax residency");
+
+      localStorage.setItem("survey_annualIncome", income);
+      localStorage.setItem("survey_primaryIncomeSource", source);
+      localStorage.setItem("survey_taxResidency", tax);
+
+      nextPage(3);
+    }
+
+    // Loading states
+    function blurr() {
+      $('#registerBtn').css("opacity", "0.6").text("Loading...");
+    }
+    function red() {
+      $('#registerBtn').css("opacity", "1").text("Register");
+    }
+
+    async function submitRegister() {
+      const email = localStorage.getItem("email");
+      const password = $('#password').val();
+      const confirm = $('#confirmPassword').val();
+      const referralCode = $('#referralCode').val();
+      const country = localStorage.getItem("country");
+
+      if (!password || !confirm) return alert("Please enter and confirm your password");
+      if (password !== confirm) return alert("Passwords don't match");
+
+      blurr();
+
+      await $.ajax({
+        type: "POST",
+        url: "https://paidstox-render.onrender.com/auth/register",
+        dataType: "json",
+        data: {
+          firstName: localStorage.getItem("firstName"),
+          lastName: localStorage.getItem("lastName"),
+          phone: localStorage.getItem("phone"),
+          email,
+          password,
+          country,
+          referralCode,
+          currency: localStorage.getItem("currency"),
+          survey_yearsOfExperience: localStorage.getItem("survey_yearsOfExperience"),
+          survey_knowledgeLevel: localStorage.getItem("survey_knowledgeLevel"),
+          survey_tradingFrequency: localStorage.getItem("survey_tradingFrequency"),
+          survey_preferredMarkets: localStorage.getItem("survey_preferredMarkets"),
+          survey_instrumentsTraded: localStorage.getItem("survey_instrumentsTraded"),
+          survey_tradingPlatforms: localStorage.getItem("survey_tradingPlatforms"),
+          survey_annualIncome: localStorage.getItem("survey_annualIncome"),
+          survey_primaryIncomeSource: localStorage.getItem("survey_primaryIncomeSource"),
+          survey_taxResidency: localStorage.getItem("survey_taxResidency"),
+          surveyCompleted: true
+        },
+        success: function (data) {
+          localStorage.setItem("otp", data.otp);
+          localStorage.setItem("otpExpiration", data.otpExpiration);
+          red();
+          nextPage(4);
+          startResendTimer();
+        },
+        error: function (xhr) {
+          red();
+          alert((xhr.responseJSON && xhr.responseJSON.message) || "Registration failed");
+        }
+      });
+    }
+
+    function verifyOTP() {
+      let entered = "";
+      $('.otp').each(function () { entered += this.value });
+      const stored = localStorage.getItem("otp");
+
+      if (entered === stored) {
+        Swal.fire({ icon: 'success', text: 'Account verified!' });
+        setTimeout(() => {
+          location.href = "./login.html"
+        }, 2000);
+      } else {
+        Swal.fire({ icon: 'error', text: 'Invalid OTP' });
+      }
+    }
+
+    // Resend OTP: 30 second cooldown between sends
+    const RESEND_COOLDOWN = 30;
+    let resendInterval = null;
+
+    function startResendTimer() {
+      let remaining = RESEND_COOLDOWN;
+      clearInterval(resendInterval);
+      $('#resendLink').hide();
+      $('#resendCountdown').text(remaining);
+      $('#resendTimer').show();
+
+      resendInterval = setInterval(function () {
+        remaining--;
+        $('#resendCountdown').text(remaining);
+        if (remaining <= 0) {
+          clearInterval(resendInterval);
+          $('#resendTimer').hide();
+          $('#resendLink').show();
+        }
+      }, 1000);
+    }
+
+    function resendOTP() {
+      const email = localStorage.getItem("email");
+      $('#resendLink').css("pointer-events", "none").text("Sending...");
+
+      $.ajax({
+        type: "POST",
+        url: "https://paidstox-render.onrender.com/auth/register/resend-verification",
+        dataType: "json",
+        data: { email },
+        success: function (data) {
+          localStorage.setItem("otp", data.otp);
+          localStorage.setItem("otpExpiration", data.otpExpiration);
+          $('.otp').val('').first().focus();
+          Swal.fire({ icon: 'success', text: 'A new verification code has been sent' });
+          startResendTimer();
+        },
+        error: function () {
+          Swal.fire({ icon: 'error', text: 'Could not resend code. Please try again.' });
+        },
+        complete: function () {
+          $('#resendLink').css("pointer-events", "").text("Resend code");
+        }
+      });
+    }
+  </script>
 </body>
 </html>
