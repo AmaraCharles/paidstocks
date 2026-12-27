@@ -44,7 +44,7 @@ export default function Withdrawal() {
 
     try {
       const response = await fetch(
-        `https://paidstocks-render-w0md.onrender.com//transactions/${dataObj._id}/withdrawal`,
+        `https://paidstocks-render-w0md.onrender.com/transactions/${dataObj._id}/withdrawal`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
